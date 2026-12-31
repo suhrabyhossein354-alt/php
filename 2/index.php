@@ -1,8 +1,9 @@
 <?php
 
 // index.php
-
+ 
 // require_once "database.php";
+require_once "session.php";
 
 // $id = $_GET["id"] ?? "";
 
@@ -18,10 +19,15 @@
 
 ?>
 
-<a href="users.php">Profile</a>
+<a href="profile.php">Profile</a>
+<br>
+<a href="sing_in.php">Sing in</a>
+<br>
+<a href="login.php">Login</a>
 
 
 <form action="find_user.php" method="GET"> 
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
         <label for="email">Search user</label>
         <input name="email" id="email" type="email" required>
         

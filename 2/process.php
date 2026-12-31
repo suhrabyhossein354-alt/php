@@ -2,11 +2,24 @@
 
 // process.php
 
+require_once "session.php";
 require_once "database.php";
+
+
+
 
 $validage = false;
 $errors = [];
 
+$token = $_POST["csrf_token"] ?? "";
+
+if (
+    !is_string($token) ||
+    !hash_equals($_SESSION["csrf_token"], $token) 
+) {
+    http_response_code(403);
+    exit("invalid csrf token");
+}
 
 if(isset($_POST["username"]) && is_string($_POST["username"])){
 
@@ -74,7 +87,7 @@ if(isset($_POST["password"]) && is_string($_POST["password"]) && isset($_POST["c
         $errors[] = "password and confirm pasword most be similar" . "<br>";
     }
 
-} else {
+} else { 
     $errors[] = "enter a valid password";
 }
     
@@ -91,11 +104,9 @@ if(isset($_POST["password"]) && is_string($_POST["password"]) && isset($_POST["c
 
 
 if (!empty($errors)) {
+    $_SESSION["errors"] = $errors;
     header("Location: sing_in.php", true, 303);
-    foreach($errors as $error){
-    echo $error ."<br>";
-    exit;
-}
+    exit();
 } else {
     try {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
@@ -108,18 +119,27 @@ if (!empty($errors)) {
             ":password" => $hashed_password,
         ]);
         echo "user add seccessfully";
+        $user_information_sql = "SELECT id FROM user WHERE username = :username";
+        $stmt = $pdo->prepare($user_information_sql);
+        $stmt->execute([
+            ":username" => $username
+        ]);
+        $user_information = $stmt->fetch(PDO::FETCH_ASSOC);
+        $id = $pdo->lastInsertId();
+        $_SESSION["user_id"] = $id;
     } catch(PDOException $e) {
         error_log($e->getMessage());
         exit("feiled");
     }
 
-    header("Location: login.php", true, 303);
+    
+
+
+
+    header("Location: index.php", true, 303);
     exit;
 
 }
-
-
-
 
 
 

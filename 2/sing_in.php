@@ -2,14 +2,23 @@
 
 // sing_in.php
 
+require_once "session.php";
 
+if(isset($_SESSION["errors"])){
+        $errors = $_SESSION["errors"];
+        foreach($errors as $value){
+                echo $value;
+        }
+        unset($_SESSION["errors"]);
 
+} 
 ?>
 
-
+ 
 
 
 <form action="process.php" method="POST"> 
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
         <label for="username">Username</label>
         <input name="username" id="username" type="text" required>
         <label for="age">Age</label>

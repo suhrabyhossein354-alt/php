@@ -2,47 +2,29 @@
 
 // edit_user.php
 
-require_once "database.php";
+require_once "auth.php";
+require_once "session.php";
 
-$id = $_GET["id"] ?? "";
-if ($id) {
-if(!is_string($id) || !ctype_digit($id) || (int) $id < 1) {
-    exit("invalid id");
-}
-
-$id = (int) $id;
-
-$sql = "SELECT id, username FROM user WHERE id = :id";
-$stmt = $pdo->prepare($sql);
-$stmt->execute([
-    ":id" => $id
-]);
-
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-if(!$user) {
-    exit("user not found");
-}
-}
+$user = $currentUser;
 ?>
 
-<?php if($user): ?>
 
-
+ 
 <form action="update_user.php" method="POST"> 
-        <input name="id" type="hidden" value="<?= htmlspecialchars((string)$user["id"], ENT_QUOTES, "UTF-8") ?>">
-        <label for="username">Update username | curent is <?php echo htmlspecialchars($user["username"]); ?></label>
-        <input name="username" id="username" type="text" required>
-        
-        <button type="submit" id="submit_button">Submit</button>
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>">
+    <input name="id" type="hidden" value="<?= htmlspecialchars((string)$user["id"], ENT_QUOTES, "UTF-8") ?>">
+    <label for="username">Update username | curent is <?php echo htmlspecialchars($user["username"]); ?></label>
+    <input name="username" id="username" type="text" required>
+    
+    <button type="submit" id="submit_button">Submit</button>
 </form>
 
 
-<form action="delete_user.php" method="POST"> 
+<form action="delete_user.php" method="POST">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_Quotes, "UTF-8") ?>">
     <input name="id" type="hidden" value="<?= htmlspecialchars((string)$user["id"], ENT_QUOTES, "UTF-8") ?>">
     <button type="submit" id="submit_button">DELETE ACOUNT</button>
 </form>
 
 
 
-<?php endif; ?>
